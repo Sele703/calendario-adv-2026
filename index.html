@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de Adviento 2026</title>
+    <!-- Fuentes elegantes de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Paleta de colores navideños calmados */
+            --bg-cream: #F6F3EC;
+            --text-dark: #2C3531;
+            --pine-green: #3A5A40;
+            --sage-green: #588157;
+            --muted-red: #9E3B33;
+            --warm-gold: #C89F5D;
+            --card-bg: #EAE4D7;
+            --shadow: 0 8px 20px rgba(44, 53, 49, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Textura sutil de puntos */
+            background-image: radial-gradient(#d8d0c0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Encabezado */
+        header {
+            text-align: center;
+            max-width: 700px;
+            margin-bottom: 45px;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.2rem;
+            color: var(--pine-green);
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.05rem;
+            color: var(--muted-red);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        /* Cuadrícula del calendario (Bento / Mosaico) */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            grid-auto-rows: 130px;
+            grid-auto-flow: dense; /* Rellena huecos automáticamente */
+            gap: 18px;
+            width: 100%;
+            max-width: 950px;
+        }
+
+        /* Estilo base de cada casilla */
+        .door {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            position: relative;
+            user-select: none;
+            border: 1px solid rgba(200, 159, 93, 0.3);
+        }
+
+        .door:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(44, 53, 49, 0.14);
+        }
+
+        /* Diferentes formatos de casillas */
+        .shape-square {
+            grid-column: span 1;
+            grid-row: span 1;
+        }
+
+        .shape-wide {
+            grid-column: span 2;
+            grid-row: span 1;
+        }
+
+        .shape-tall {
+            grid-column: span 1;
+            grid-row: span 2;
+        }
+
+        .shape-big {
+            grid-column: span 2;
+            grid-row: span 2;
+            font-size: 3rem;
+        }
+
+        .shape-circle {
+            border-radius: 50%;
+            aspect-ratio: 1 / 1;
+        }
+
+        /* Variaciones de color calmado */
+        .color-pine {
+            background-color: var(--pine-green);
+            color: var(--bg-cream);
+        }
+
+        .color-sage {
+            background-color: var(--sage-green);
+            color: var(--bg-cream);
+        }
+
+        .color-red {
+            background-color: var(--muted-red);
+            color: var(--bg-cream);
+        }
+
+        .color-cream {
+            background-color: var(--card-bg);
+            color: var(--pine-green);
+            border: 1.5px solid var(--warm-gold);
+        }
+
+        /* Estado de casilla ya abierta */
+        .door.opened {
+            opacity: 0.75;
+            border: 2px dashed var(--warm-gold);
+        }
+
+        .door.opened::after {
+            content: "★";
+            font-size: 0.9rem;
+            position: absolute;
+            bottom: 10px;
+            color: var(--warm-gold);
+        }
+
+        /* Ventana emergente (Modal) para la foto y la frase */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(44, 53, 49, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--bg-cream);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            border: 2px solid var(--warm-gold);
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.8rem;
+            background: none;
+            border: none;
+            color: var(--text-dark);
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-day-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--muted-red);
+            margin-bottom: 15px;
+        }
+
+        .modal-image {
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .modal-phrase {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.4rem;
+            color: var(--pine-green);
+            line-height: 1.5;
+        }
+
+        /* Aviso cuando aún no toca abrir el día */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            background-color: var(--text-dark);
+            color: var(--bg-cream);
+            padding: 14px 26px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 2000;
+            border: 1px solid var(--warm-gold);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Ajustes para móviles */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.4rem; }
+            .calendar-grid {
+                grid-template-columns: repeat(3, 1fr);
+                grid-auto-rows: 105px;
+                gap: 12px;
+            }
+            .shape-big {
+                grid-column: span 2;
+                grid-row: span 2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <!-- TÍTULO Y SUBTÍTULO: Cambia estos textos por los que quieras -->
+        <h1>25 Días Contigo</h1>
+        <p class="subtitle">25 fotos especiales para que recuerdes lo increible que eres. ✨</p>
+    </header>
+
+    <main class="calendar-grid" id="calendarGrid">
+        <!-- Las casillas se generan automáticamente desde el script de abajo -->
+    </main>
+
+    <!-- Ventana donde se muestra la foto y la frase -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModal">&times;</button>
+            <h2 class="modal-day-title" id="modalTitle">Día 1</h2>
+            <img src="" alt="Recuerdo del día" class="modal-image" id="modalImage">
+            <p class="modal-phrase" id="modalPhrase"></p>
+        </div>
+    </div>
+
+    <!-- Mensaje flotante si intenta abrir un día futuro -->
+    <div class="toast" id="toastMessage">¡Aún no es momento! Espera a que llegue este día.</div>
+
+    <script>
+        // ==========================================
+        // 1. CONFIGURACIÓN DE TUS FOTOS Y FRASES
+        // ==========================================
+        // Cambia la ruta de "foto" por tus imágenes (ej: "fotos/dia1.jpg")
+        // y escribe tu "frase" personalizada para cada día del 1 al 25.
+        const contenidoDias = {
+            1:  { foto: "foto1.png", frase: "Día 1: Empieza la cuenta atrás para uno de los penúltimos días del año, y que mejor manera de empezar el calendario con una de tus personas favoritas. Uno de tus pilares fundamentales y la que en parte te ayuda a ser feliz y ver el mundo un poco mejor. El amor que os sentis una a la otra es lo más bonito que he podido ver en una amistad, por que no sois amigas, sois hermanas y eso es otro nivel que solo poca gente puede llegar a entender. Quedan muchas fotos y sorpresas, pero para eso tienes que seguir esperando los demas días :P " },
+            2:  { foto: "foto2.jpg", frase: "Día 2: Segundo día con una foto tan preciosa como favorita para ti. Tu sobrina, la ricitos de oro, lo más bonito que te han podido dar, el amor que se le tiene a un sobrino es lo más hermoso que te pueden dar, seres que a pesar de lo pequeños que son saben perfectamente alegrar el día con una simple palabra o sonrisa." },
+            3:  { foto: "foto3.jpg", frase: "Día 3: Tercer día y seguimos con un titi hermoso, otra personita que a mi parecer también es como si fuera tu sobrino, un hermoso rubito que te llena de amor y de esperanza, alguien con quien estas viendo sus primeras acciones, como sus pasos, sus sonrisas, un ser mini que te enseña que la vida es felicidad y amor." },
+            4:  { foto: "foto4.jpg", frase: "Día 4: Cuarto día y aparece tu mayor tesoro de este 2026, tu hija, tanto has anhelado un perrito que el destino sabia que Croqueta tenía que ser para ti, aun recuerdo el día que fuimos a buscarla, como te miraba y como la mirabas, yo se que ese día a Croqueta se le aparecío una luz, y sobre todo os habéis salvado la vida mutuamente.." },
+            5:  { foto: "foto5.jpg", frase: "Día 5:Quinto día, seguimos con tu 'churra' jajajaj, La tahis, que os amais con locura, aquella cuñada/hermana que cualquier persona quisiera tener, las dos pese a todo estáis juntas y es lo más bonito que puedo ver" },
+            6:  { foto: "foto6.jpg", frase: "Día 6: Sexto día, una foto que se que quizás no es nuestra favorita, pero quizás por eso me gusta tanto, por que es tan inesperada como bonita, quizás no nos hacemos muchas fotos pero amo como sales en cada una de ellas." },
+            7:  { foto: "foto7.jpg", frase: "Día 7: Séptimo día, En cada foto y en cada paso, siempre juntas como hermanas." },
+            8:  { foto: "foto8", frase: "Día 8: Octavo día, una foto para enmarcar, un nacimiento que trae alegría, amor y felicidad, como un ser tan diminuto puede hacerte sentirte la mayor persona de este mundo." },
+            9:  { foto: "foto9.png", frase: "Día 9: Noveno día, otro de los pilares fundamentales de tu vida, tu madre, aquella persona que te ha dado la vida y la sigue dando hasta el último de sus días, aquella persona que pese a todo te ama incondicionalmente, a ti te dio la vida como hija, pero tu a ella le diste el título de madre y seguro que para ella ese título es lo más bonito que le han podido dar, y esque la felicidad de una madre es ver como su hija (alguien como tú) se convierte en una persona increible, con valores, con amor y con tanta bondad. Creeme si te digo que lo más bonito es la relación que tenéis las dos, por lo menos lo que yo he visto." },
+            10: { foto: "foto10.png", frase: "Día 10: Décimo día, la nona, otro de los pilares fundamentales, y es que cuando te conviertes en abuela, lo más importante para ellas son sus nietos, la amaras con locura, pero seguro que ella a ti también e incluso más, por que pese a la coraza, el corazon que se guarda es de una señora increible, un amor de abuela no se compara con ningún otro amor, abuela es el significado de felicidad, amor y lealtad." },
+            11: { foto: "foto11.png", frase: "Día 11: Undécimo día, Hermanas de sangre no, pero si de corázon y alma. Y es que cuando dos personas, desde pequeñas, se conocen y siguen siendo igual de unidas cuando son mayores, no hay nadie que separe esa unión." },
+            12: { foto: "foto12.jpg", frase: "Día 12: Duodécimo día, La niña de tus ojos, la gitanilla, la luz más bonita, un arte que no cabe en un cuerpo tan chiquitito, tan grande como ella sola." },
+            13: { foto: "foto13.png", frase: "Día 13: Decimotercer día, Un conjunto de felicadad y amor que no le hace ninguna competencia la frase que ponga." },
+            14: { foto: "foto14.jpg", frase: "Día 14: Decimocuarto día, Una foto en negrito, para que no se olvide que la copiloto que quiero llevar toda mi vida eres tú." },
+            15: { foto: "foto15.jpg", frase: "Día 15: Decimoquinto día, donde haya risas y confianza, ahí estaréis como hermanas" },
+            16: { foto: "foto16.jpg", frase: "Día 16: Decimosexto día, el amor perruno de la croqueta, una mirada de bondad y agradecimiento, y un salvavidas.." },
+            17: { foto: "foto17.jpg", frase: "Día 17: Decimoséptimo día, como diría la canción, mil y una noche, pero siempre de la mano de la una y de la otra." },
+            18: { foto: "foto18.jpg", frase: "Día 18: Décimoctavo día, una escapadita, un descanso, y agradecida por acompañarme en las aventuras." },
+            19: { foto: "foto19.png", frase: "Día 19: Decimonoveno día, Miradas de amor que no se puede explicar ni con mil palabras." },
+            20: { foto: "foto20.png", frase: "Día 20: Vigésimo día, Un amor de una hermana, es aquel amor que pese a las discusiones, pese a los cabreos, sabes que os tenéis la una a la otra, tu monito como tú dices, el amor de hermanas no se compara con nada, ese pequeño regalo que te dan tus padres y que siempre te va a dar el título de hermana mayor." },
+            21: { foto: "foto21.jpg", frase: "Día 21: Vigésimo primer día, día de piscina, solcito y amor de adharis, que más se puede pedir " },
+            22: { foto: "foto22.jpg", frase: "Día 22: Vigésimo segundo día, escapada madre e hija " },
+            23: { foto: "foto23.jpg", frase: "Día 23: Vigésimo Tercer día, la foto bonita de croqueta, es toda una modelo" },
+            24: { foto: "foto24.png", frase: "Día 24: ¡Nochebuena! al lado de tu superheróe favorito, tu padre, un amor que no se puede describir, pero que sabes que lo tienes ahí, un hombre bueno y un señor de los pies a la cabeza." },
+            25: { foto: "foto25.png", frase: "Día 25: ¡Feliz Navidad! El mejor regalo eres tú. y que mejor forma de cerrar el último día con la foto tan bonita de tus padres, aquellas personas, que pese a todo luchan por daros lo mejor, que luchan por datos todo el amor que se necesita, por que seguir juntos luchando es lo mejor y más bonito. Con todo este calendario de adviento, espero que cada día hayas podido sonreir un poco y animarte de una forma diferente el diciembre y las navidad, para que al terminar este año puedas recordarlo con un poquito de amor." }
+        };
+
+        // ==========================================
+        // 2. ORDEN SALTEADO Y FORMAS DE LAS CASILLAS
+        // ==========================================
+        // Formas disponibles: 'shape-square', 'shape-wide', 'shape-tall', 'shape-circle', 'shape-big'
+        // Colores disponibles: 'color-pine', 'color-sage', 'color-red', 'color-cream'
+        const disenoCasillas = [
+            { dia: 14, forma: 'shape-wide',   color: 'color-pine' },
+            { dia: 3,  forma: 'shape-circle', color: 'color-cream' },
+            { dia: 21, forma: 'shape-tall',   color: 'color-red' },
+            { dia: 8,  forma: 'shape-square', color: 'color-sage' },
+            { dia: 1,  forma: 'shape-wide',   color: 'color-cream' },
+            { dia: 19, forma: 'shape-square', color: 'color-pine' },
+            { dia: 11, forma: 'shape-circle', color: 'color-red' },
+            { dia: 25, forma: 'shape-big',    color: 'color-red' },   // El 25 es grande y destacado
+            { dia: 6,  forma: 'shape-square', color: 'color-cream' },
+            { dia: 16, forma: 'shape-tall',   color: 'color-sage' },
+            { dia: 2,  forma: 'shape-square', color: 'color-pine' },
+            { dia: 23, forma: 'shape-wide',   color: 'color-cream' },
+            { dia: 9,  forma: 'shape-circle', color: 'color-pine' },
+            { dia: 17, forma: 'shape-square', color: 'color-red' },
+            { dia: 4,  forma: 'shape-wide',   color: 'color-sage' },
+            { dia: 13, forma: 'shape-square', color: 'color-cream' },
+            { dia: 20, forma: 'shape-circle', color: 'color-sage' },
+            { dia: 7,  forma: 'shape-tall',   color: 'color-pine' },
+            { dia: 15, forma: 'shape-square', color: 'color-red' },
+            { dia: 24, forma: 'shape-wide',   color: 'color-pine' },
+            { dia: 5,  forma: 'shape-circle', color: 'color-cream' },
+            { dia: 18, forma: 'shape-square', color: 'color-sage' },
+            { dia: 10, forma: 'shape-wide',   color: 'color-red' },
+            { dia: 22, forma: 'shape-square', color: 'color-cream' },
+            { dia: 12, forma: 'shape-circle', color: 'color-sage' }
+        ];
+
+        // ==========================================
+        // 3. LÓGICA DE FECHAS (DICIEMBRE 2026)
+        // ==========================================
+        const grid = document.getElementById('calendarGrid');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalImage = document.getElementById('modalImage');
+        const modalPhrase = document.getElementById('modalPhrase');
+        const closeModal = document.getElementById('closeModal');
+        const toast = document.getElementById('toastMessage');
+
+        // Recuperar días ya abiertos del navegador
+        let diasAbiertos = JSON.parse(localStorage.getItem('adviento2026_abiertos')) || [];
+
+        function mostrarAviso(mensaje) {
+            toast.textContent = mensaje;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function verificarFecha(diaCasilla) {
+            const ahora = new Date();
+            
+            // --- MODO PRUEBA ---
+            // Si quieres probar cómo se abren todas las casillas hoy mismo antes de diciembre,
+            // borra las dos barras "//" de la línea de abajo:
+             // return true; 
+
+            // Fecha mínima permitida para esa casilla: 1 de diciembre de 2026 (mes 11 en JS porque enero es 0)
+            const fechaDesbloqueo = new Date(2026, 11, diaCasilla, 0, 0, 0);
+            return ahora >= fechaDesbloqueo;
+        }
+
+        function abrirCasilla(dia, elemento) {
+            if (!verificarFecha(dia)) {
+                const ahora = new Date();
+                if (ahora < new Date(2026, 11, 1)) {
+                    mostrarAviso("✨ El calendario comienza el 1 de diciembre de 2026.");
+                } else {
+                    mostrarAviso(`⏳ ¡No hagas trampas! Espera al ${dia} de diciembre.`);
+                }
+                return;
+            }
+
+            // Cargar contenido
+            const info = contenidoDias[dia];
+            modalTitle.textContent = `${dia} de Diciembre`;
+            modalImage.src = info.foto;
+            modalPhrase.textContent = info.frase;
+            modalOverlay.classList.add('active');
+
+            // Marcar como abierta
+            if (!diasAbiertos.includes(dia)) {
+                diasAbiertos.push(dia);
+                localStorage.setItem('adviento2026_abiertos', JSON.stringify(diasAbiertos));
+                elemento.classList.add('opened');
+            }
+        }
+
+        // Generar las casillas en pantalla
+        disenoCasillas.forEach(item => {
+            const box = document.createElement('div');
+            box.className = `door ${item.forma} ${item.color}`;
+            if (diasAbiertos.includes(item.dia)) {
+                box.classList.add('opened');
+            }
+            box.textContent = item.dia;
+
+            box.addEventListener('click', () => abrirCasilla(item.dia, box));
+            grid.appendChild(box);
+        });
+
+        // Cerrar ventana modal
+        closeModal.addEventListener('click', () => modalOverlay.classList.remove('active'));
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) modalOverlay.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
